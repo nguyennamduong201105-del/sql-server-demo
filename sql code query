@@ -1,0 +1,45 @@
+1.TRUY VẤN KIỂM TRA TỒN KHO THEO WAREHOUSE
+SELECT
+    w.name AS Warehouse,
+    p.name AS Product,
+    SUM(sq.quantity) AS TotalQty
+FROM stock_quants sq
+JOIN products p ON sq.product_id = p.product_id
+JOIN locations loc ON sq.location_id = loc.location_id
+JOIN warehouses w ON w.warehouse_id = loc.warehouse_id
+GROUP BY w.name, p.name
+ORDER BY w.name, p.name;
+Query
+
+2.Đếm số lượng cảnh báo tự động trong 30 ngày gần nhất để đánh giá hiệu suất của Module IoT
+SELECT 
+ COUNT(alert_id) AS Tong_Canh_Bao_30_Ngay_Gan_Nhat 
+ FROM alerts 
+ WHERE ts >= DATEADD(day, -30, GETDATE());
+
+3.Đếm số lượng cảnh báo rủi ro cao theo loại kho để đánh giá mức độ chống chịu
+SELECT 
+CASE 
+WHEN a.message LIKE N'%Bãi%' OR a.message LIKE N'%Yard%' 
+THEN N'Kho Ngoài Trời (YARD)' 
+WHEN a.message LIKE N'%Silo%' THEN N'Kho Kín (SILO)' 
+ELSE N'Khác' END AS Loai_Vi_Tri, 
+COUNT(a.alert_id) AS Tong_So_Canh_Bao_Rui_Ro 
+FROM alerts a 
+WHERE a.severity = 'HIGH' GROUP BY CASE 
+WHEN a.message LIKE N'%Bãi%' OR a.message LIKE N'%Yard%' 
+THEN N'Kho Ngoài Trời (YARD)' WHEN a.message LIKE N'%Silo%' 
+THEN N'Kho Kín (SILO)' ELSE N'Khác' 
+END;
+
+4.Kiểm tra trạng thái các Cảnh báo nghiêm trọng
+SELECT
+ts AS Thoi_Gian, 
+message AS Thong_Diep_Canh_Bao, 
+status AS Trang_Thai_Canh_Bao 
+FROM 
+alerts 
+WHERE 
+severity = 'HIGH' AND status = 'OPEN'
+ORDER BY 
+ts ASC;
